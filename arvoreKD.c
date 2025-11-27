@@ -197,6 +197,41 @@ NoKD* vizinhoMaisProximo(NoKD *raiz, int alvo[], int profundidade,
     return melhor;
 }
 
+// BUSCA POR INTERVALO (RANGE SEARCH)
+void buscarIntervalo(NoKD *raiz, int min[], int max[], int profundidade) {
+    // Caso base: árvore vazia
+    if (raiz == NULL) return;
+
+    // Verificar se o ponto atual está DENTRO do intervalo (caixa)
+    int estaDentro = 1;
+    for (int i = 0; i < K; i++) {
+        // Se em qualquer dimensão o ponto estourar o limite min ou max, não serve
+        if (raiz->ponto[i] < min[i] || raiz->ponto[i] > max[i]) {
+            estaDentro = 0;
+            break;
+        }
+    }
+
+    // Se passou no teste, imprime (ou adiciona numa lista)
+    if (estaDentro) {
+        printf("Encontrado: (%d, %d)\n", raiz->ponto[0], raiz->ponto[1]);
+    }
+
+    // Decidir para quais lados da árvore precisamos olhar (Poda)
+    int cd = profundidade % K;
+
+    // Se o limite MÍNIMO da caixa for MENOR que o corte atual, 
+    // pode haver pontos interessantes à ESQUERDA.
+    if (min[cd] <= raiz->ponto[cd]) {
+        buscarIntervalo(raiz->esq, min, max, profundidade + 1);
+    }
+
+    // Se o limite MÁXIMO da caixa for MAIOR que o corte atual,
+    // pode haver pontos interessantes à DIREITA.
+    if (max[cd] >= raiz->ponto[cd]) {
+        buscarIntervalo(raiz->dir, min, max, profundidade + 1);
+    }
+}
 
 
 // Impressão
